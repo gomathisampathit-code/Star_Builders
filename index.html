@@ -56,7 +56,7 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 <div class="top"><div style="flex:1"><h1>Star Builders</h1><div class="mu"><span id="role"></span> <span id="sync" title="Tap to refresh"></span></div></div><button id="mn" aria-label="Menu">⋯ Menu</button></div>
 <div class="top"><select id="site" style="flex:1"></select><button id="qa" class="p">＋ Add site</button></div>
 <div class="tabs"><button id="t4">Schedule</button><button id="t3">Attendance</button><button id="t1" class="on">Entries</button><button id="t2">Reports</button></div>
-<div id="v1"><div class="cards" id="cds"><div class="c"><small>Site advance given</small><b id="sa"></b></div><div class="c"><small>Total spent</small><b id="se"></b></div><div class="c"><small>Advance balance</small><b id="sb"></b></div></div><input id="q" placeholder="Search by item, person, description…" style="margin-bottom:10px"><div id="list"></div></div>
+<div id="v1"><div class="cards" id="cds"><div class="c"><small>Site advance given</small><b id="sa"></b></div><div class="c"><small>Total spent</small><b id="se"></b></div><div class="c"><small>Advance balance</small><b id="sb"></b></div></div><details class="sec" id="advbox"><summary><b>📋 Site advances &amp; break-up</b></summary><div class="mu" style="margin:6px 0">Choose the start and end date, then download each table as an image.</div><div class="two"><div><label>From</label><input type="date" id="ea_f"></div><div><label>To</label><input type="date" id="ea_t"></div></div><div class="rb"><button class="ea_p" data-p="all">All time</button><button class="ea_p" data-p="month">This month</button><button class="ea_p" data-p="30">Last 30 days</button></div><div id="ea_tb"></div></details><input id="q" placeholder="Search by item, person, description…" style="margin-bottom:10px"><div id="list"></div></div>
 <div id="v2" hidden></div>
 <div id="v3" hidden><div class="cards" id="acd"></div><button class="p" id="aadd" style="width:100%;margin-bottom:10px">＋ Add attendance</button><input id="aq" placeholder="Search labour, contractor, note…" style="margin-bottom:10px"><div id="alist"></div></div>
 <div id="v4" hidden></div>
@@ -144,7 +144,7 @@ function render(){
  const u=k=>[...new Set(S.sites.flatMap(s=>s.rows.map(r=>r[k])).filter(Boolean))].sort();
  $('cl').innerHTML=u('cat').map(x=>`<option value="${esc(x)}">`).join('');$('pl').innerHTML=u('to').map(x=>`<option value="${esc(x)}">`).join('');
  if(!$('v2').hidden)reports();
- if(!$('v3').hidden)attView();if(TAB===4)schRender();
+ if(!$('v3').hidden)attView();if(TAB===4)schRender();if($('advbox')&&$('advbox').open)advBox();
 }
 let edit=null,ty=0,BR=[],ADMIN=false;
 function formAdv(){const id=edit||1e12,rows=cur().rows.filter(r=>r.id!==edit);rows.push({id,date:$('fd').value,to:$('fp').value,adv:+$('fa').value||1e-9,br:BR.map(l=>({amt:+l.amt||0}))});return advInfo(rows)[id]}
@@ -213,8 +213,8 @@ function rx(){const D=repData(),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,t.t.replace(/[\\\/?*\[\]:]/g,'').slice(0,31))});
  return dl('Star_Builders_Report.xlsx',new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))}
 /* ===== report: one table as an image / all entries as Excel ===== */
-function repImg(t){
- const site=rs==='*'?'All sites':S.sites[rs].name,sub='Site: '+site+'     Period: '+(rf?fd(rf):'start')+' to '+(rt?fd(rt):'latest');
+function repImg(t,subX,siteX){
+ const site=siteX||(rs==='*'?'All sites':S.sites[rs].name),sub=subX||('Site: '+site+'     Period: '+(rf?fd(rf):'start')+' to '+(rt?fd(rt):'latest'));
  const FN='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',PAD=10,RH=30,HH=36,GR='#0f6b5c';
  const txt=(v,k)=>v==null||v===''?'':k==='m'?inr(v):k==='p'?v+'%':k==='d'?(/^\d{4}-/.test(v)?fd(v):String(v)):String(v);
  const mx=document.createElement('canvas').getContext('2d');
@@ -552,6 +552,18 @@ $('sch_fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   const ex=siteRows().filter(r=>r.floor===SF).length,rep=ex?confirm('This floor already has '+ex+' activities.\n\nOK = replace them with the imported ones\nCancel = keep them and add the imported ones'):false;
   mutate({t:'schImport',site:curSite(),floor:SF,replace:rep,rows});toast('Imported '+rows.length+' activities')}catch(x){alert('Could not read this file: '+x.message)}};
 
+/* ===== Entries tab: site advances and their break-up lines (same tables as Reports) ===== */
+function advTbls(){const f=$('ea_f').value,t=$('ea_t').value,nm=cur().name,AI=advInfo(cur().rows);
+ const ad=cur().rows.filter(r=>r.adv&&(!f||r.date>=f)&&(!t||r.date<=t)).map(r=>({...r,site:nm})).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id-b.id);
+ const gv=ad.reduce((s,r)=>s+r.adv,0),us=ad.reduce((s,r)=>s+brs(r),0);
+ const L=ad.flatMap(r=>(r.br||[]).map(l=>[l.date||r.date,r.site,r.to||'-',l.cat||'-',l.nos||'',+l.amt]));
+ return[{t:'Site advances',h:['Date','Site','Person','Given','Previous balance','Total','Used','Balance'],f:'dssmmmmm',rows:ad.length?[...ad.map(r=>{const I=AI[r.id];return[r.date,nm,r.to||'-',r.adv,I.has?I.carry:null,I.avail,I.used,I.bal]}),['Total','','',gv,null,null,us,gv-us]]:[],tot:1},
+ {t:'Advance break-up lines',h:['Date','Site','Person','Item','Nos','Amount'],f:'dssssm',rows:L.length?[...L,['Total','','','',L.reduce((s,x)=>s+(parseFloat(x[4])||0),0)||'',L.reduce((s,x)=>s+x[5],0)]]:[],tot:1}]}
+function advBox(){const T=advTbls(),f=$('ea_f').value,t=$('ea_t').value,sub='Site: '+cur().name+'     Period: '+(f?fd(f):'start')+' to '+(t?fd(t):'latest');
+ $('ea_tb').innerHTML=T.map((x,i)=>'<div style="margin:12px 0 4px"><b>'+esc(x.t)+'</b></div>'+(x.rows.length?tHtml(x)+'<button class="gi" data-i="'+i+'">🖼 Download as image</button>':'<div class="mu">No data for these dates.</div>')).join('');
+ $('ea_tb').querySelectorAll('.gi').forEach(b=>b.onclick=()=>repImg(T[+b.dataset.i],sub,cur().name))}
+$('ea_f').onchange=$('ea_t').onchange=advBox;$('advbox').addEventListener('toggle',()=>{if($('advbox').open)advBox()});
+document.querySelectorAll('.ea_p').forEach(b=>b.onclick=()=>{const p=b.dataset.p,d=today();if(p==='all'){$('ea_f').value='';$('ea_t').value=''}else if(p==='month'){$('ea_f').value=d.slice(0,8)+'01';$('ea_t').value=''}else{$('ea_f').value=new Date(Date.now()-29*864e5).toISOString().slice(0,10);$('ea_t').value=''}advBox()});
 // menu
 $('mn').onclick=()=>$('mdl').showModal();
 let sMode='add';
