@@ -49,8 +49,9 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 .stb{font-size:12px;padding:2px 9px;border-radius:10px;white-space:nowrap;border:1px solid var(--bd)}
 .pgb{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin:6px 0}.pgb i{display:block;height:100%;background:var(--ac)}
 #schbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+#m10{display:none!important}body:not(.adm) #qa,body:not(.adm) #m1,body:not(.adm) #m2,body:not(.adm) #m12{display:none!important}
 </style></head><body>
-<div id="lock"><div class="sec" style="width:min(92vw,360px)"><h1 style="text-align:center">Star Builders</h1><label>Enter app password</label><input type="password" id="lp" autocomplete="off"><div id="le" class="out" style="min-height:20px;margin:6px 0"></div><button class="p" id="lb" style="width:100%">Open</button></div></div>
+<div id="lock"><div class="sec" style="width:min(92vw,360px)"><h1 style="text-align:center">Star Builders</h1><label>Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"><label>Password</label><input type="password" id="lp" autocomplete="current-password"><div id="le" class="out" style="min-height:20px;margin:6px 0"></div><button class="p" id="lb" style="width:100%">Open</button></div></div>
 <dialog id="adl"><b>Reports – admin password</b><label>Admin password</label><input type="password" id="ap" autocomplete="off"><div id="ae" class="out" style="min-height:20px;margin:6px 0"></div><div class="acts"><button id="ac">Cancel</button><button class="p" id="ab">Open reports</button></div></dialog>
 <div class="wrap">
 <div class="top"><div style="flex:1"><h1>Star Builders</h1><div class="mu"><span id="role"></span> <span id="sync" title="Tap to refresh"></span></div></div><button id="mn" aria-label="Menu">⋯ Menu</button></div>
@@ -75,7 +76,7 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 <dialog id="sdl"><b id="sdt">Add new site</b><label>Site name</label><input id="sn" autocomplete="off"><div id="se" class="out" style="min-height:20px;margin:6px 0"></div><div class="acts"><button id="sc">Cancel</button><button class="p" id="ss">Save</button></div></dialog>
 <dialog id="ddl"><b>Delete this site?</b><p id="dtx"></p><div class="acts"><button id="dc">Cancel</button><button id="dd" style="background:var(--rd);color:#fff;border-color:var(--rd)">Delete</button></div></dialog>
 <dialog id="mdl"><b>Menu</b><div class="menu" style="margin-top:12px">
-<button id="m11">⬆ Upload this device's data to the shared database (one-time)</button><button id="m10">🔑 Admin login (reports, export, import)</button><button id="m1">＋ Add new site</button><button id="m2">✎ Rename this site</button><button id="m3">🗑 Delete this site</button>
+<button id="m12">👥 Manage logins (site engineers)</button><button id="m11">⬆ Upload this device's data to the shared database (one-time)</button><button id="m10">🔑 Admin login (reports, export, import)</button><button id="m1">＋ Add new site</button><button id="m2">✎ Rename this site</button><button id="m3">🗑 Delete this site</button>
 <button id="m4">⬆ Import Excel (all sheets become sites)</button><button id="m5">⬇ Export all sites to Excel</button><button id="m9">⬇ Export this site to Excel</button><button id="m6">⬇ Export this site as CSV</button>
 <button id="m7">◐ Switch light/dark</button><button id="m8">🔒 Lock app</button><button onclick="mdl.close()">Close</button></div>
 <input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden></dialog>
@@ -98,6 +99,15 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 <div class="two"><div><label>Planned start</label><input type="date" id="sp_ps"></div><div><label>Planned end</label><input type="date" id="sp_pe"></div></div>
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="sp_cc" style="width:auto">This is concrete work (shown in green)</label>
 <div class="acts"><button id="sp_cancel">Cancel</button><button class="p" id="sp_save">Save</button></div></dialog>
+<dialog id="usdlg"><b>Logins</b><div class="mu" style="margin:4px 0 10px">Each site engineer has his own username and password and can open only the sites ticked for him. Reports, deleting and settings stay with the admin.</div><div id="us_list"></div><div class="acts"><button class="p" id="us_add">＋ Add login</button><button id="us_close">Close</button></div></dialog>
+<dialog id="ufdlg"><b id="uf_t">Add login</b>
+<label>Name (shown in the app)</label><input id="uf_nm" placeholder="e.g. Srinidhi">
+<label>Username (used to log in)</label><input id="uf_u" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="e.g. srinidhi">
+<label>Password</label><input id="uf_p" type="password" autocomplete="new-password"><div class="mu" id="uf_ph" style="margin-top:4px"></div>
+<label>Role</label><select id="uf_r"><option value="engineer">Site engineer (only his sites)</option><option value="admin">Admin (all sites, Reports)</option></select>
+<div id="uf_sw"><label>Sites this person can open</label><div id="uf_sites"></div></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="uf_a" style="width:auto" checked>Login is switched on</label>
+<div class="acts"><button id="uf_del" style="color:var(--rd)" hidden>Delete</button><button id="uf_cancel">Cancel</button><button class="p" id="uf_save">Save</button></div></dialog>
 <div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -139,8 +149,8 @@ function render(){
  const rows=items.filter(x=>!q||txt(x).includes(q));
  $('list').innerHTML=rows.length?rows.map(x=>{const r=x.r;if(x.l)return`<div class="row" data-id="${r.id}" style="margin-left:18px;border-left:3px solid var(--ac)"><div class="l"><div class="t">${esc(x.l.cat)||'(no item)'}</div><div class="s">${fd(x.l.date||r.date)}${x.l.to?' · '+esc(x.l.to):''}${x.l.nos?' · Nos '+esc(x.l.nos):''} · from site advance (${esc(r.to||'advance')})</div></div><div class="r"><div class="t">${inr(x.l.amt)}</div></div></div>`;
  const I=AI[r.id],blk=(k,v,c)=>`<div><div class="s">${k}</div><div class="t ${c||''}">${inr(v)}</div></div>`;
- if(r.adv)return`<div class="row" data-id="${r.id}" style="flex-direction:column;gap:6px"><div class="l"><div class="t">${esc(r.cat)||'Site Advance'} <span class="mu">(site advance)</span></div><div class="s">${fd(r.date)}${r.to?' · '+esc(r.to):''}${r.desc?' · '+esc(r.desc):''}${r.nos?' · Nos '+esc(r.nos):''}</div></div><div style="display:flex;gap:16px;flex-wrap:wrap">${blk('Advance',r.adv,'in')}${I.has?blk('Previous balance',I.carry)+blk('Total',I.avail,'in'):''}${blk('Used',I.used)}${blk('Balance',I.bal,I.bal<0?'out':'')}</div>${I.next?'<div class="s">Balance carried forward to the next advance</div>':''}</div>`;
- return`<div class="row${PA(r)?' pa-row':''}" data-id="${r.id}"><div class="l"><div class="t">${esc(r.cat)||'(no item)'}${PA(r)?' <span class="pab">PERSONAL ADVANCE</span>':''}</div><div class="s">${fd(r.date)}${r.to?' · '+esc(r.to):''}${r.desc?' · '+esc(r.desc):''}${r.nos?' · Nos '+esc(r.nos):''}</div></div><div class="r"><div class="t">${inr(r.amt)}</div></div></div>`}).join(''):'<p class="mu">No entries yet. Tap “+ Add entry”.</p>';
+ if(r.adv)return`<div class="row" data-id="${r.id}" style="flex-direction:column;gap:6px"><div class="l"><div class="t">${esc(r.cat)||'Site Advance'} <span class="mu">(site advance)</span></div><div class="s">${fd(r.date)}${r.to?' · '+esc(r.to):''}${r.desc?' · '+esc(r.desc):''}${r.nos?' · Nos '+esc(r.nos):''}${r.ub?' · ✎ '+esc(r.ub):''}</div></div><div style="display:flex;gap:16px;flex-wrap:wrap">${blk('Advance',r.adv,'in')}${I.has?blk('Previous balance',I.carry)+blk('Total',I.avail,'in'):''}${blk('Used',I.used)}${blk('Balance',I.bal,I.bal<0?'out':'')}</div>${I.next?'<div class="s">Balance carried forward to the next advance</div>':''}</div>`;
+ return`<div class="row${PA(r)?' pa-row':''}" data-id="${r.id}"><div class="l"><div class="t">${esc(r.cat)||'(no item)'}${PA(r)?' <span class="pab">PERSONAL ADVANCE</span>':''}</div><div class="s">${fd(r.date)}${r.to?' · '+esc(r.to):''}${r.desc?' · '+esc(r.desc):''}${r.nos?' · Nos '+esc(r.nos):''}${r.ub?' · ✎ '+esc(r.ub):''}</div></div><div class="r"><div class="t">${inr(r.amt)}</div></div></div>`}).join(''):'<p class="mu">No entries yet. Tap “+ Add entry”.</p>';
  const u=k=>[...new Set(S.sites.flatMap(s=>s.rows.map(r=>r[k])).filter(Boolean))].sort();
  $('cl').innerHTML=u('cat').map(x=>`<option value="${esc(x)}">`).join('');$('pl').innerHTML=u('to').map(x=>`<option value="${esc(x)}">`).join('');
  if(!$('v2').hidden)reports();
@@ -268,7 +278,7 @@ function attView(){
  const q=$('aq').value.toLowerCase(),L=A.filter(a=>!q||[a.lab,a.by,a.note,a.date,fd(a.date)].join(' ').toLowerCase().includes(q));
  const days={};L.forEach(a=>(days[a.date]=days[a.date]||[]).push(a));
  $('alist').innerHTML=Object.keys(days).length?Object.keys(days).sort().reverse().map(d=>{const g=days[d].sort((x,y)=>x.lab.localeCompare(y.lab));
-  return '<div class="sec" style="padding:10px"><div class="dayh"><span>'+DAYN[new Date(d+'T00:00:00').getDay()]+' '+fd(d)+'</span><span>Total '+rnd(g.reduce((s,a)=>s+a.n,0))+'</span></div>'+g.map(a=>'<div class="row" data-id="'+a.id+'" style="margin:6px 0 0;padding:8px 10px"><div class="l"><div class="t">'+esc(a.lab)+'</div><div class="s">'+(a.by?esc(a.by):'')+(a.by&&a.note?' · ':'')+esc(a.note||'')+'</div></div><div class="r"><b>'+a.n+'</b></div></div>').join('')+'</div>'}).join(''):'<div class="mu" style="text-align:center;padding:24px 8px">'+(A.length?'Nothing matches your search.':'No attendance entered for <b>'+esc(cur().name)+'</b> yet.<br>Tap <b>＋ Add attendance</b> to enter today\'s labours.')+'</div>'}
+  return '<div class="sec" style="padding:10px"><div class="dayh"><span>'+DAYN[new Date(d+'T00:00:00').getDay()]+' '+fd(d)+'</span><span>Total '+rnd(g.reduce((s,a)=>s+a.n,0))+'</span></div>'+g.map(a=>'<div class="row" data-id="'+a.id+'" style="margin:6px 0 0;padding:8px 10px"><div class="l"><div class="t">'+esc(a.lab)+'</div><div class="s">'+(a.by?esc(a.by):'')+(a.by&&a.note?' · ':'')+esc(a.note||'')+(a.ub?((a.by||a.note)?' · ':'')+'✎ '+esc(a.ub):'')+'</div></div><div class="r"><b>'+a.n+'</b></div></div>').join('')+'</div>'}).join(''):'<div class="mu" style="text-align:center;padding:24px 8px">'+(A.length?'Nothing matches your search.':'No attendance entered for <b>'+esc(cur().name)+'</b> yet.<br>Tap <b>＋ Add attendance</b> to enter today\'s labours.')+'</div>'}
 let aEdit=null,aKeep='';
 const atLine=(l,n)=>'<div class="atl" style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input class="al" list="at_ll" autocomplete="off" placeholder="Labour type" value="'+esc(l||'')+'" style="flex:1;min-width:0"><input class="an" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="'+(n===''||n==null?'':n)+'" style="width:84px"><button type="button" class="ax" title="Remove this line" style="padding:8px 12px">✕</button></div>';
 const atRead=()=>[...document.querySelectorAll('#at_lines .atl')].map(r=>({l:r.querySelector('.al').value,n:r.querySelector('.an').value}));
@@ -458,7 +468,7 @@ function schView(){const fl=schFloors();SF=(SFm[curSite()]&&fl.includes(SFm[curS
   h+='<div id="sch_need">'+(need.length?'<div class="sec" style="border-color:var(--rd)"><b class="out">Delayed – don\'t forget to add a remark for:</b> '+need.map(r=>esc(r.name)).join(', ')+'</div>':'')+'</div>';
   if(rs.length)h+='<div class="mu" style="margin:2px 0 8px">Tap an activity to enter its actual dates, status and remarks, – they are saved automatically as soon as you finish each one.</div>';
   else h+='<div class="mu" style="text-align:center;padding:16px 8px">No activities on this floor yet.'+(ADMIN?'':'<br>The admin can add them here.')+'</div>';
-  h+=rs.map((r,i)=>{const st=stOf(r),d=schDelay(r,td);return '<details class="sc" data-id="'+r.id+'"'+(SO[r.id]?' open':'')+'><summary><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+(i+1)+'. '+(r.conc?'🟩 ':'')+esc(r.name)+'<span class="dot" style="color:var(--rd)">'+(SD[r.id]?' ●':'')+'</span></b><span class="stb" style="color:'+stCol[st]+';border-color:'+stCol[st]+'">'+st+'</span></div><div class="s">Planned: '+fdw(r.ps)+' → '+fdw(r.pe)+'</div><div class="s act">Actual: '+(r.as?fdw(r.as):'—')+' → '+(r.ae?fdw(r.ae):'—')+'</div><div class="out dly" style="font-size:13px">'+(d>0?'Delayed '+d+' day'+(d>1?'s':''):'')+'</div></summary>'
+  h+=rs.map((r,i)=>{const st=stOf(r),d=schDelay(r,td);return '<details class="sc" data-id="'+r.id+'"'+(SO[r.id]?' open':'')+'><summary><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+(i+1)+'. '+(r.conc?'🟩 ':'')+esc(r.name)+'<span class="dot" style="color:var(--rd)">'+(SD[r.id]?' ●':'')+'</span></b><span class="stb" style="color:'+stCol[st]+';border-color:'+stCol[st]+'">'+st+'</span></div><div class="s">Planned: '+fdw(r.ps)+' → '+fdw(r.pe)+'</div><div class="s act">Actual: '+(r.as?fdw(r.as):'—')+' → '+(r.ae?fdw(r.ae):'—')+'</div>'+(r.ub?'<div class="s">✎ Updated by '+esc(r.ub)+'</div>':'')+'<div class="out dly" style="font-size:13px">'+(d>0?'Delayed '+d+' day'+(d>1?'s':''):'')+'</div></summary>'
    +'<div class="two"><div><label>Actual Start ✏️</label><input type="date" data-k="as" value="'+(r.as||'')+'"></div><div><label>Actual End ✏️</label><input type="date" data-k="ae" value="'+(r.ae||'')+'"></div></div><label>Status ✏️</label><select data-k="st">'+SCH_ST.map(x=>'<option'+(x===st?' selected':'')+'>'+x+'</option>').join('')+'</select><label>Remarks (if delayed) ✏️</label><input data-k="rm" value="'+esc(r.rm||'')+'" placeholder="Reason for the delay"><div class="out err" style="margin-top:6px;font-size:13px"></div>'+(ADMIN?'<button type="button" class="spe" style="margin-top:8px">✎ Edit name / planned dates</button>':'')+'</details>'}).join('');
   if(rs.length)h+=chartHtml();
   if(ADMIN){
@@ -564,6 +574,32 @@ function advBox(){const T=advTbls(),f=$('ea_f').value,t=$('ea_t').value,sub='Sit
  $('ea_tb').querySelectorAll('.gi').forEach(b=>b.onclick=()=>repImg(T[+b.dataset.i],sub,cur().name))}
 $('ea_f').onchange=$('ea_t').onchange=advBox;$('advbox').addEventListener('toggle',()=>{if($('advbox').open)advBox()});
 document.querySelectorAll('.ea_p').forEach(b=>b.onclick=()=>{const p=b.dataset.p,d=today();if(p==='all'){$('ea_f').value='';$('ea_t').value=''}else if(p==='month'){$('ea_f').value=d.slice(0,8)+'01';$('ea_t').value=''}else{$('ea_f').value=new Date(Date.now()-29*864e5).toISOString().slice(0,10);$('ea_t').value=''}advBox()});
+/* ===== Logins (admin): one login per site engineer ===== */
+const rolTxt=r=>r==='admin'?'Admin':'Site engineer';
+function usList(){const L=S.users||[];$('us_list').innerHTML=L.length?L.map(u=>'<div class="row" data-u="'+esc(u.username)+'" style="margin-bottom:8px"><div class="l"><div class="t">'+esc(u.name)+' <span class="mu">('+esc(u.username)+')</span></div><div class="s">'+rolTxt(u.role)+(u.role==='admin'?' · all sites':' · '+(u.sites&&u.sites.length?u.sites.map(esc).join(', '):'no sites yet'))+(u.active?'':' · <span class="out">switched off</span>')+'</div></div><div class="r"><b>Edit</b></div></div>').join(''):'<div class="mu" style="padding:10px 0">No site-engineer logins yet. Tap “＋ Add login”.</div>'}
+$('m12').onclick=()=>{$('mdl').close();if(!ONLINE){alert('Logins need the shared database to be set up.');return}usList();$('usdlg').showModal()};
+$('us_close').onclick=()=>$('usdlg').close();
+$('us_list').onclick=e=>{const r=e.target.closest('.row');if(r)ufOpen(r.dataset.u)};
+$('us_add').onclick=()=>ufOpen(null);
+let ufEdit=null;
+function ufOpen(un){ufEdit=un;const u=un?(S.users||[]).find(x=>x.username===un):null;
+ $('uf_t').textContent=u?'Edit login':'Add login';$('uf_nm').value=u?u.name:'';$('uf_u').value=u?u.username:'';$('uf_u').disabled=!!u;$('uf_p').value='';
+ $('uf_ph').textContent=u?'Leave the password empty to keep the current one.':'At least 6 characters. Tell the engineer privately.';
+ $('uf_r').value=u?u.role:'engineer';$('uf_a').checked=u?u.active!==false:true;$('uf_del').hidden=!u;
+ $('uf_sites').innerHTML=S.sites.filter(x=>x.name!=='Loading…').map(x=>'<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin:4px 0"><input type="checkbox" class="ufs" value="'+esc(x.name)+'" style="width:auto"'+(u&&u.sites&&u.sites.includes(x.name)?' checked':'')+'>'+esc(x.name)+'</label>').join('');
+ $('uf_sw').hidden=$('uf_r').value==='admin';$('ufdlg').showModal()}
+$('uf_r').onchange=()=>{$('uf_sw').hidden=$('uf_r').value==='admin'};
+$('uf_cancel').onclick=()=>$('ufdlg').close();
+async function userOp(op){try{const res=await call({ops:[op]});
+  if(res.err==='auth'||res.err==='locked'){alert('Your login is no longer valid. Please log in again.');return false}
+  if(!res.ok){alert('Could not save: '+(res.err||'server problem'));return false}
+  if(res.errs&&res.errs.length){alert(res.errs.join('\n'));return false}
+  VER=res.ver;install(res.data);return true}catch(e){alert('No internet connection. Try again when you are online.');return false}}
+$('uf_save').onclick=async()=>{const un=(ufEdit||$('uf_u').value).trim().toLowerCase(),nm=$('uf_nm').value.trim(),pw=$('uf_p').value,role=$('uf_r').value,sites=[...document.querySelectorAll('.ufs:checked')].map(x=>x.value);
+ if(!nm){alert('Enter the person\'s name.');return}if(!un){alert('Enter a username.');return}
+ if(role==='engineer'&&!sites.length&&!confirm('No site is ticked, so this person will see nothing yet. Save anyway?'))return;
+ if(await userOp({t:'userSet',username:un,name:nm,pw,role,sites,active:$('uf_a').checked})){$('ufdlg').close();usList();toast('Login saved ✓')}};
+$('uf_del').onclick=async()=>{if(confirm('Delete the login "'+ufEdit+'"? That person will not be able to open the app any more.')&&await userOp({t:'userDel',username:ufEdit})){$('ufdlg').close();usList();toast('Login deleted')}};
 // menu
 $('mn').onclick=()=>$('mdl').showModal();
 let sMode='add';
@@ -623,8 +659,9 @@ $('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
   const ex=S.sites.find(s=>s.name.toLowerCase()==nm.toLowerCase());BK.push({name:ex?ex.name:nm,rows});n+=rows.length});
  if(BK.length)mutate({t:'bulk',sites:BK});S.cur=0;$('mdl').close();render();alert('Imported '+n+' entries.'+(sk.length?' Skipped (no recognisable headings): '+sk.join(', '):''))}catch(x){alert('Could not read that file.')}e.target.value=''};
 /* ====== SYNC ENGINE ====== */
-let PW='',VER=-1,QUEUE=ld('sb_q')||[],BUSY=false,LASTOK=0,OFFLINE=false,TT=0;
-try{PW=sessionStorage.getItem('sb_pw')||''}catch(e){}
+let PW='',U='',ME=null,VER=-1,QUEUE=ld('sb_q')||[],BUSY=false,LASTOK=0,OFFLINE=false,TT=0;
+try{PW=sessionStorage.getItem('sb_pw')||'';U=sessionStorage.getItem('sb_u')||'';ME=JSON.parse(sessionStorage.getItem('sb_me')||'null')}catch(e){}
+const clearSess=()=>{try{['sb_role','sb_pw','sb_u','sb_me'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}};
 const saveQ=()=>{try{localStorage.setItem('sb_q',JSON.stringify(QUEUE))}catch(e){}};
 const si_=(st,n)=>st.sites.findIndex(x=>x.name.toLowerCase()===String(n).toLowerCase());
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -653,16 +690,17 @@ function applyOp(st,op){
 function setSt(){const e=$('sync');if(!ONLINE||!PW){e.textContent='';return}
  e.textContent=QUEUE.length?(OFFLINE?'⚠ Offline – '+QUEUE.length+' waiting to upload':'⟳ Saving…'):OFFLINE?'⚠ Offline – showing saved copy':'● Synced '+new Date(LASTOK||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  e.style.color=OFFLINE?'var(--rd)':'var(--ac)'}
-async function call(b,pw){const r=await fetch(API,{method:'POST',body:JSON.stringify({pw:pw===undefined?PW:pw,...b})});return await r.json()}
+async function call(b,pw,u){const r=await fetch(API,{method:'POST',body:JSON.stringify({u:u===undefined?U:u,pw:pw===undefined?PW:pw,...b})});return await r.json()}
 function install(data){const nm=S.sites[S.cur]&&S.sites[S.cur].name;
- const st={cur:0,sch:{floors:((data.sch&&data.sch.floors)||[]).map(f=>({...f})),rows:((data.sch&&data.sch.rows)||[]).map(r=>({...r}))},rates:{...(data.rates||{})},sites:data.sites.map(s=>({name:s.name,rows:s.rows.map(r=>({...r})),att:(s.att||[]).map(a=>({...a}))}))};
+ const st={cur:0,users:((data.users)||[]).map(u=>({...u})),sch:{floors:((data.sch&&data.sch.floors)||[]).map(f=>({...f})),rows:((data.sch&&data.sch.rows)||[]).map(r=>({...r}))},rates:{...(data.rates||{})},sites:data.sites.map(s=>({name:s.name,rows:s.rows.map(r=>({...r})),att:(s.att||[]).map(a=>({...a}))}))};
  QUEUE.forEach(o=>applyOp(st,o));st.sites.forEach(s=>s.rows.forEach(r=>{r.cat=normCat(r.cat);(r.br||[]).forEach(l=>{l.cat=normCat(l.cat)})}));if(!st.sites.length)st.sites=[{name:'New site',rows:[],att:[]}];
  const i=nm?si_(st,nm):-1;st.cur=i<0?0:i;S=st;save();render()}
 function mutate(op){applyOp(S,op);save();if(ONLINE){QUEUE.push(op);saveQ();setSt();flush()}render()}
 async function flush(){if(!ONLINE||BUSY||!PW)return;BUSY=true;let sent=0;
  try{for(;;){const snap=QUEUE.slice();
    const res=await call(snap.length?{ops:snap}:{read:1,ver:VER});
-   if(res.err==='auth'){try{sessionStorage.removeItem('sb_role');sessionStorage.removeItem('sb_pw')}catch(e){}alert('The password was changed or expired. Please log in again.');location.reload();return}
+   if(res.err==='auth'||res.err==='locked'){clearSess();alert('Your login is no longer valid (the password or your access was changed). Please log in again.');location.reload();return}
+   if(res.user&&ME&&res.user.role!==ME.role){clearSess();alert('Your access was changed by the admin. Please log in again.');location.reload();return}
    if(!res.ok)throw new Error(res.err||'server');
    OFFLINE=false;QUEUE.splice(0,snap.length);saveQ();sent+=snap.length;
    if(res.errs&&res.errs.length)alert('Some changes were not saved:\n'+res.errs.join('\n'));
@@ -671,19 +709,24 @@ async function flush(){if(!ONLINE||BUSY||!PW)return;BUSY=true;let sent=0;
   if(sent)toast('Saved to shared database ✓')}
  catch(e){OFFLINE=true;if(QUEUE.length)toast('No internet – saved on this device, will upload automatically')}
  BUSY=false;setSt()}
-async function auth(pw){
- if(!ONLINE){const x=await sha(pw);return x===PH.a?{role:'admin',pw}:x===PH.u?{role:'user',pw}:{err:'Wrong password'}}
- try{const res=await call({read:1,ver:-1},pw);
-  if(res.err==='auth')return{err:'Wrong password'};
+async function auth(u,pw){u=String(u||'').trim().toLowerCase();
+ if(!ONLINE){const x=await sha(pw);return x===PH.a?{role:'admin',pw,u:u||'admin',me:{username:u||'admin',name:'Admin',role:'admin',sites:'*'}}:(PH.u&&x===PH.u)?{role:'user',pw,u:u||'user',me:{username:u||'user',name:u||'User',role:'engineer',sites:'*'}}:{err:'Wrong username or password'}}
+ if(!u||!pw)return{err:'Enter your username and password'};
+ try{const res=await call({read:1,ver:-1},pw,u);
+  if(res.err==='locked')return{err:'Too many wrong attempts. Please wait 10 minutes and try again.'};
+  if(res.err==='auth')return{err:'Wrong username or password'};
   if(!res.ok)return{err:'Server problem: '+res.err};
-  return{role:res.role,pw,res}}
- catch(e){const x=await sha(pw);const r=x===PH.a?'admin':x===PH.u?'user':'';
-  if(!r)return{err:'Wrong password (or no internet)'};
-  if(!okS(ld('sb_cache')))return{err:'No internet connection. Connect once and try again.'};
-  OFFLINE=true;return{role:r,pw,offline:true}}}
-async function enter(a){PW=a.pw;try{sessionStorage.setItem('sb_pw',PW)}catch(e){}
+  return{role:res.user.role==='admin'?'admin':'user',pw,u:res.user.username,me:res.user,res}}
+ catch(e){const h=await sha(u+':'+pw);let c=null;try{c=JSON.parse(localStorage.getItem('sb_cred')||'null')}catch(x){}
+  if(!c||c.h!==h||!c.me)return{err:'Wrong username or password (or no internet)'};
+  if(!okS(ld('sb_cache'))||localStorage.getItem('sb_cu')!==c.me.username)return{err:'No internet connection. Connect once and try again.'};
+  OFFLINE=true;return{role:c.me.role==='admin'?'admin':'user',pw,u:c.me.username,me:c.me,offline:true}}}
+async function enter(a){PW=a.pw;U=a.u;ME=a.me;try{sessionStorage.setItem('sb_pw',PW);sessionStorage.setItem('sb_u',U);sessionStorage.setItem('sb_me',JSON.stringify(ME))}catch(e){}
+ if(ONLINE){let prev='';try{prev=localStorage.getItem('sb_cu')||''}catch(e){}
+  if(prev!==U){try{localStorage.removeItem('sb_cache');localStorage.removeItem('sb_q');localStorage.setItem('sb_cu',U)}catch(e){}QUEUE.length=0;S={cur:0,sites:[{name:'Loading…',rows:[],att:[]}],rates:{},sch:{floors:[],rows:[]}}}
+  if(!a.offline){const h=await sha(U+':'+PW);try{localStorage.setItem('sb_cred',JSON.stringify({h,me:ME}))}catch(e){}}}
  if(a.res){VER=a.res.ver;const d=a.res.data;
-  if(!d.sites.length){if(a.role==='admin')await seed();else{alert('The shared database is still empty. Ask the admin to log in once to upload the data.');PW='';try{sessionStorage.removeItem('sb_pw')}catch(e){}return}}
+  if(!d.sites.length){if(a.role==='admin')await seed();else{alert('No sites have been assigned to your login yet. Please ask the admin.');PW='';U='';ME=null;clearSess();return}}
   else install(d)}
  else if(a.offline&&okS(ld('sb_cache'))){S=ld('sb_cache');render()}
  setRole(a.role);flush()}
@@ -702,19 +745,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ONLINE&&P
 window.addEventListener('online',()=>{if(ONLINE&&PW)flush()});
 /* PASSWORDS: u = app password, a = admin (reports) password. These are SHA-256 hashes of 'starbuilders:' + password.
    To change one, make a new hash (see instructions) and replace the matching value below. */
-const PH={u:'bef79138a21127a8b1631fd45caabd85f5b3a661e593f2ad5a6be52891ef2f53',a:'997c02d779750e97e0a99cb7535036d3f3374e22781d11ee41222f778ce2e0ea'};
+const PH={u:'',a:'997c02d779750e97e0a99cb7535036d3f3374e22781d11ee41222f778ce2e0ea'};
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('starbuilders:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
-function applyRole(){document.body.classList.toggle('adm',ADMIN);$('role').textContent=ADMIN?'Admin':'';if(!ADMIN)tab(1)}
+function applyRole(){document.body.classList.toggle('adm',ADMIN);$('role').textContent=(ME&&ME.name?ME.name:'')+(ADMIN&&(!ME||ME.name!=='Admin')?' (Admin)':'');if(!ADMIN)tab(1)}
 function setRole(r){ADMIN=r==='admin';try{sessionStorage.setItem('sb_role',r)}catch(e){}$('lock').hidden=true;applyRole();render()}
-$('lb').onclick=async()=>{const b=$('lb');b.disabled=true;$('le').textContent=ONLINE?'Checking…':'';const a=await auth($('lp').value);$('lp').value='';b.disabled=false;
+$('lb').onclick=async()=>{const b=$('lb');b.disabled=true;$('le').textContent=ONLINE?'Checking…':'';const a=await auth($('lu').value,$('lp').value);$('lp').value='';b.disabled=false;
  if(a.err){$('le').textContent=a.err;return}$('le').textContent='';await enter(a)};
-$('lp').onkeydown=e=>{if(e.key==='Enter')$('lb').click()};
-function askAdmin(){$('ap').value='';$('ae').textContent='';$('adl').showModal();$('ap').focus()}
-$('ab').onclick=async()=>{const a=await auth($('ap').value);if(a.err||a.role!=='admin'){$('ae').textContent=a.err&&a.err!=='Wrong password'?a.err:'Wrong admin password';return}$('adl').close();await enter(a);tab(2)};
-$('ap').onkeydown=e=>{if(e.key==='Enter')$('ab').click()};$('ac').onclick=()=>$('adl').close();
-$('m8').onclick=()=>{try{sessionStorage.removeItem('sb_role');sessionStorage.removeItem('sb_pw')}catch(e){}location.reload()};
-$('m10').onclick=()=>{$('mdl').close();askAdmin()};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('lb').click()};$('lu').onkeydown=e=>{if(e.key==='Enter')$('lp').focus()};
+function askAdmin(){alert('Reports can be opened only with the admin login.')}
+$('m8').onclick=()=>{clearSess();location.reload()};
 let R0='';try{R0=sessionStorage.getItem('sb_role')||''}catch(e){}
-if(R0&&(!ONLINE||PW)){ADMIN=R0==='admin';$('lock').hidden=true}
+if(R0&&(!ONLINE||(PW&&U))){ADMIN=R0==='admin';$('lock').hidden=true}
 applyRole();render();setSt();if(ONLINE&&PW&&R0){VER=-1;flush()};
 </script></body></html>
