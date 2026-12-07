@@ -49,7 +49,7 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 .stb{font-size:12px;padding:2px 9px;border-radius:10px;white-space:nowrap;border:1px solid var(--bd)}
 .pgb{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin:6px 0}.pgb i{display:block;height:100%;background:var(--ac)}
 #schbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:8px;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -4px 14px rgba(0,0,0,.12)}
-#m10{display:none!important}body:not(.adm) #qa,body:not(.adm) #m1,body:not(.adm) #m2,body:not(.adm) #m12{display:none!important}
+#m10{display:none!important}body:not(.adm) #t2,body:not(.adm) #qa,body:not(.adm) #m1,body:not(.adm) #m2,body:not(.adm) #m12{display:none!important}
 </style></head><body>
 <div id="lock"><div class="sec" style="width:min(92vw,360px)"><h1 style="text-align:center">Star Builders</h1><label>Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"><label>Password</label><input type="password" id="lp" autocomplete="current-password"><div id="le" class="out" style="min-height:20px;margin:6px 0"></div><button class="p" id="lb" style="width:100%">Open</button></div></div>
 <dialog id="adl"><b>Reports – admin password</b><label>Admin password</label><input type="password" id="ap" autocomplete="off"><div id="ae" class="out" style="min-height:20px;margin:6px 0"></div><div class="acts"><button id="ac">Cancel</button><button class="p" id="ab">Open reports</button></div></dialog>
@@ -59,7 +59,7 @@ details.sec>summary{cursor:pointer;font-size:15px;margin-bottom:8px}.pr{padding:
 <div class="tabs"><button id="t4">Schedule</button><button id="t3">Attendance</button><button id="t1" class="on">Entries</button><button id="t2">Reports</button></div>
 <div id="v1"><div class="cards" id="cds"><div class="c"><small>Site advance given</small><b id="sa"></b></div><div class="c"><small>Total spent</small><b id="se"></b></div><div class="c"><small>Advance balance</small><b id="sb"></b></div></div><details class="sec" id="advbox"><summary><b>📋 Site advances &amp; break-up</b></summary><div class="mu" style="margin:6px 0">Choose the start and end date, then download each table as an image.</div><div class="two"><div><label>From</label><input type="date" id="ea_f"></div><div><label>To</label><input type="date" id="ea_t"></div></div><div class="rb"><button class="ea_p" data-p="all">All time</button><button class="ea_p" data-p="month">This month</button><button class="ea_p" data-p="30">Last 30 days</button></div><div id="ea_tb"></div></details><input id="q" placeholder="Search by item, person, description…" style="margin-bottom:10px"><div id="list"></div></div>
 <div id="v2" hidden></div>
-<div id="v3" hidden><div class="cards" id="acd"></div><button class="p" id="aadd" style="width:100%;margin-bottom:10px">＋ Add attendance</button><input id="aq" placeholder="Search labour, contractor, note…" style="margin-bottom:10px"><div id="alist"></div></div>
+<div id="v3" hidden><div class="cards" id="acd"></div><button class="p" id="aadd" style="width:100%;margin-bottom:10px">＋ Add attendance</button><details class="sec" id="abox"><summary><b>📋 Attendance summary</b></summary><div class="mu" style="margin:6px 0">Choose the start and end date, then download each table as an image.</div><div class="two"><div><label>From</label><input type="date" id="ab_f"></div><div><label>To</label><input type="date" id="ab_t"></div></div><div class="rb"><button class="ab_p" data-p="all">All time</button><button class="ab_p" data-p="week">This week</button><button class="ab_p" data-p="month">This month</button><button class="ab_p" data-p="30">Last 30 days</button></div><div id="ab_tb"></div></details><input id="aq" placeholder="Search labour, contractor, note…" style="margin-bottom:10px"><div id="alist"></div></div>
 <div id="v4" hidden></div>
 </div>
 <button class="p fab" id="add">+ Add entry</button>
@@ -154,7 +154,7 @@ function render(){
  const u=k=>[...new Set(S.sites.flatMap(s=>s.rows.map(r=>r[k])).filter(Boolean))].sort();
  $('cl').innerHTML=u('cat').map(x=>`<option value="${esc(x)}">`).join('');$('pl').innerHTML=u('to').map(x=>`<option value="${esc(x)}">`).join('');
  if(!$('v2').hidden)reports();
- if(!$('v3').hidden)attView();if(TAB===4)schRender();if($('advbox')&&$('advbox').open)advBox();
+ if(!$('v3').hidden)attView();if(TAB===4)schRender();if($('advbox')&&$('advbox').open)advBox();if($('abox')&&$('abox').open)abBox();
 }
 let edit=null,ty=0,BR=[],ADMIN=false;
 function formAdv(){const id=edit||1e12,rows=cur().rows.filter(r=>r.id!==edit);rows.push({id,date:$('fd').value,to:$('fp').value,adv:+$('fa').value||1e-9,br:BR.map(l=>({amt:+l.amt||0}))});return advInfo(rows)[id]}
@@ -600,6 +600,15 @@ $('uf_save').onclick=async()=>{const un=(ufEdit||$('uf_u').value).trim().toLower
  if(role==='engineer'&&!sites.length&&!confirm('No site is ticked, so this person will see nothing yet. Save anyway?'))return;
  if(await userOp({t:'userSet',username:un,name:nm,pw,role,sites,active:$('uf_a').checked})){$('ufdlg').close();usList();toast('Login saved ✓')}};
 $('uf_del').onclick=async()=>{if(confirm('Delete the login "'+ufEdit+'"? That person will not be able to open the app any more.')&&await userOp({t:'userDel',username:ufEdit})){$('ufdlg').close();usList();toast('Login deleted')}};
+/* ===== Attendance tab: summary tables for the chosen site and dates, each downloadable as an image ===== */
+function stripMoney(t){const k=[...t.f].map((c,i)=>c!=='m'?i:-1).filter(i=>i>=0);return{...t,h:k.map(i=>t.h[i]),f:k.map(i=>t.f[i]).join(''),rows:t.rows.map(r=>k.map(i=>r[i]))}}
+function abTbls(){const sv=[rs,rf,rt];rs=S.cur;rf=$('ab_f').value;rt=$('ab_t').value;let D;try{D=attData()}finally{[rs,rf,rt]=sv}
+ const wages=Object.keys(S.rates||{}).length>0,L=D.tb.filter(x=>x.t!=='Site-wise'&&x.t!=='Site x Labour (labour-days)');return wages?L:L.map(stripMoney)}
+function abBox(){const T=abTbls(),f=$('ab_f').value,t=$('ab_t').value,sub='Site: '+cur().name+'     Period: '+(f?fd(f):'start')+' to '+(t?fd(t):'latest');
+ $('ab_tb').innerHTML=T.map((x,i)=>'<div style="margin:12px 0 4px"><b>'+esc(x.t)+'</b></div>'+(x.rows.length?tHtml(x)+'<button class="gi" data-i="'+i+'">🖼 Download as image</button>':'<div class="mu">No attendance for these dates.</div>')).join('');
+ $('ab_tb').querySelectorAll('.gi').forEach(b=>b.onclick=()=>repImg(T[+b.dataset.i],sub,cur().name))}
+$('ab_f').onchange=$('ab_t').onchange=abBox;$('abox').addEventListener('toggle',()=>{if($('abox').open)abBox()});
+document.querySelectorAll('.ab_p').forEach(b=>b.onclick=()=>{const p=b.dataset.p,d=today();if(p==='all'){$('ab_f').value='';$('ab_t').value=''}else if(p==='week'){$('ab_f').value=wk(d).a;$('ab_t').value=wk(d).b}else if(p==='month'){$('ab_f').value=d.slice(0,8)+'01';$('ab_t').value=''}else{$('ab_f').value=new Date(Date.now()-29*864e5).toISOString().slice(0,10);$('ab_t').value=''}abBox()});
 // menu
 $('mn').onclick=()=>$('mdl').showModal();
 let sMode='add';
